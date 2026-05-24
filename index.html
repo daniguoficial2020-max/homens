@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HOMEN" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>HOMEN</title>
+  <script>
+    const md={name:"HOMEN — Crypto AI",short_name:"HOMEN",description:"Análisis cripto con IA",start_url:"./",display:"standalone",background_color:"#0a0a0a",theme_color:"#0a0a0a",orientation:"portrait",icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230a0a0a'/%3E%3Ccircle cx='96' cy='96' r='34' fill='none' stroke='%231D9E75' stroke-width='6'/%3E%3Ccircle cx='96' cy='96' r='14' fill='%231D9E75'/%3E%3C/svg%3E",sizes:"192x192",type:"image/svg+xml"},{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%230a0a0a'/%3E%3Ccircle cx='256' cy='256' r='90' fill='none' stroke='%231D9E75' stroke-width='16'/%3E%3Ccircle cx='256' cy='256' r='38' fill='%231D9E75'/%3E%3C/svg%3E",sizes:"512x512",type:"image/svg+xml"}]};
+    document.write('<link rel="manifest" href="'+URL.createObjectURL(new Blob([JSON.stringify(md)],{type:'application/json'}))+'">');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+  <style>
+    :root{--bg:#0a0a0a;--bg2:#141414;--bg3:#1c1c1c;--bg4:#242424;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#f0f0f0;--text2:#888;--text3:#444;--green:#1D9E75;--red:#E24B4A;--amber:#EF9F27;--blue:#378ADD;--radius:14px;--rsm:9px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;}
+    #app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;position:relative;}
+    .hdr{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--st) + 16px) 20px 16px;border-bottom:0.5px solid var(--border);flex-shrink:0;background:var(--bg);}
+    .logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-0.5px;}
+    .lring{width:32px;height:32px;border-radius:50%;border:2px solid var(--green);display:flex;align-items:center;justify-content:center;}
+    .ldot{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 2s ease-in-out infinite;}
+    @keyframes pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.4);opacity:0.5;}}
+    .hdr-r{display:flex;align-items:center;gap:10px;}
+    .hstatus{font-size:11px;color:var(--green);font-family:'Space Mono',monospace;display:flex;align-items:center;gap:5px;}
+    .sdot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 1.5s ease-in-out infinite;}
+    .bell{width:32px;height:32px;border-radius:50%;border:0.5px solid var(--border2);background:var(--bg2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:var(--text2);position:relative;}
+    .bell.on{color:var(--green);border-color:rgba(29,158,117,0.3);}
+    .nbadge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--red);border:1.5px solid var(--bg);display:none;}
+    .nbadge.show{display:block;}
+    .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px;padding-bottom:calc(var(--sb) + 90px);}
+    .bnav{position:absolute;bottom:0;left:0;right:0;display:flex;padding:12px 16px calc(var(--sb) + 12px);gap:6px;background:var(--bg);border-top:0.5px solid var(--border);}
+    .ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:var(--rsm);border:0.5px solid transparent;background:transparent;color:var(--text3);font-family:'Syne',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all 0.15s;}
+    .ni i{font-size:20px;}
+    .ni.active{background:var(--bg3);color:var(--green);border-color:var(--border);}
+    .panel{display:none;}.panel.visible{display:block;}
+    .lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:500;}
+    .row{display:flex;gap:10px;}
+    input[type="text"]{width:100%;padding:14px 16px;border-radius:var(--rsm);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-family:'Space Mono',monospace;font-size:14px;outline:none;transition:border-color 0.15s;-webkit-appearance:none;}
+    input[type="text"]:focus{border-color:var(--green);}
+    input[type="text"]::placeholder{color:var(--text3);}
+    select{width:100%;padding:13px 16px;border-radius:var(--rsm);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-family:'Space Mono',monospace;font-size:13px;outline:none;-webkit-appearance:none;}
+    .btnp{padding:14px 20px;border-radius:var(--rsm);border:none;background:var(--green);color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;transition:opacity 0.15s;-webkit-appearance:none;}
+    .btnp:disabled{opacity:0.4;}.btnp:active{opacity:0.8;}
+    .btns{padding:12px 16px;border-radius:var(--rsm);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text2);font-family:'Syne',sans-serif;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;-webkit-appearance:none;transition:background 0.15s;}
+    .btns:active{background:var(--bg3);}
+    .mg{margin-bottom:14px;}
+    .div{height:0.5px;background:var(--border);margin:20px 0;}
+    .rcard{background:var(--bg2);border-radius:var(--radius);border:0.5px solid var(--border2);padding:18px;margin-bottom:14px;animation:su 0.3s ease;}
+    @keyframes su{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .rtop{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+    .cinfo{display:flex;align-items:center;gap:12px;}
+    .cavatar{width:42px;height:42px;border-radius:50%;background:var(--bg3);border:0.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--green);font-family:'Space Mono',monospace;flex-shrink:0;}
+    .cname{font-size:18px;font-weight:800;}.cmeta{font-size:11px;color:var(--text2);margin-top:2px;font-family:'Space Mono',monospace;}
+    .verd{padding:6px 14px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:0.5px;flex-shrink:0;}
+    .vbuy{background:rgba(29,158,117,0.15);color:#1D9E75;border:0.5px solid rgba(29,158,117,0.3);}
+    .vwatch{background:rgba(239,159,39,0.15);color:#EF9F27;border:0.5px solid rgba(239,159,39,0.3);}
+    .vavoid{background:rgba(226,75,74,0.15);color:#E24B4A;border:0.5px solid rgba(226,75,74,0.3);}
+    .aimsg{font-size:14px;line-height:1.7;color:var(--text);margin-bottom:16px;}
+    .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+    .pbox{background:var(--bg3);border-radius:var(--rsm);padding:10px 12px;}
+    .plbl{font-size:10px;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;}
+    .pval{font-size:16px;font-weight:700;font-family:'Space Mono',monospace;color:var(--green);}
+    .pval.neg{color:var(--red);}.pval.sm{font-size:12px;}
+    .ftitle{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+    .fitem{display:flex;gap:10px;margin-bottom:8px;font-size:13px;color:var(--text2);line-height:1.5;}
+    .fdot{width:5px;height:5px;border-radius:50%;background:var(--green);margin-top:7px;flex-shrink:0;}
+    .riskb{background:var(--bg3);border-radius:var(--rsm);padding:10px 14px;margin-top:14px;font-size:12px;color:var(--text2);line-height:1.5;border-left:2px solid var(--red);}
+    .newsb{background:var(--bg3);border-radius:var(--rsm);padding:10px 14px;margin-top:10px;font-size:12px;color:var(--text2);line-height:1.5;border-left:2px solid var(--blue);}
+    .loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:16px;}
+    .spinner{width:36px;height:36px;border:2px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:spin 0.8s linear infinite;}
+    .ltxt{font-size:13px;color:var(--text2);font-family:'Space Mono',monospace;animation:fd 1.5s ease-in-out infinite;text-align:center;}
+    @keyframes fd{0%,100%{opacity:1;}50%{opacity:0.3;}}
+    .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:12px;text-align:center;color:var(--text3);}
+    .empty i{font-size:40px;opacity:0.3;}.empty p{font-size:13px;line-height:1.6;}
+    .errbox{background:rgba(226,75,74,0.1);border:0.5px solid rgba(226,75,74,0.3);border-radius:var(--rsm);padding:14px 16px;font-size:13px;color:var(--red);line-height:1.5;}
+    /* HAPI */
+    .hapicard{background:linear-gradient(135deg,rgba(29,158,117,0.12),rgba(55,138,221,0.08));border-radius:var(--radius);border:0.5px solid rgba(29,158,117,0.25);padding:18px;margin-bottom:14px;}
+    .hapihdr{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+    .hapibadge{padding:3px 10px;border-radius:999px;font-size:10px;font-weight:700;background:rgba(29,158,117,0.2);color:var(--green);border:0.5px solid rgba(29,158,117,0.4);}
+    .hapititle{font-size:16px;font-weight:800;}
+    .hapirow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;}
+    .hapistat{background:rgba(0,0,0,0.25);border-radius:var(--rsm);padding:10px 12px;}
+    .hapilbl{font-size:10px;color:var(--text3);margin-bottom:3px;text-transform:uppercase;}
+    .hapival{font-size:15px;font-weight:700;font-family:'Space Mono',monospace;color:var(--green);}
+    .hapival.neg{color:var(--red);}.hapimsg{font-size:13px;color:var(--text2);line-height:1.6;}
+    .hapilast{font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;margin-top:8px;}
+    /* Watchlist */
+    .wcard{background:var(--bg2);border-radius:var(--radius);border:0.5px solid var(--border);padding:16px 18px;margin-bottom:10px;animation:su 0.2s ease;}
+    .wtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+    .wname{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .wint{font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;}
+    .wstatus{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:8px;}
+    .wfooter{display:flex;align-items:center;justify-content:space-between;}
+    .wlast{font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;}
+    .wactions{display:flex;gap:6px;}
+    .ibtn{width:30px;height:30px;border-radius:var(--rsm);border:0.5px solid var(--border);background:var(--bg3);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;}
+    .ibtn:active{background:var(--bg4);}
+    .mbadge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:600;}
+    .mbon{background:rgba(29,158,117,0.15);color:var(--green);}
+    .mboff{background:var(--bg3);color:var(--text3);}
+    /* Notifs */
+    .ncard{background:var(--bg2);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px 16px;margin-bottom:10px;animation:su 0.2s ease;}
+    .ntop{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;}
+    .nicon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+    .nibuy{background:rgba(29,158,117,0.15);color:var(--green);}
+    .niwatch{background:rgba(239,159,39,0.15);color:var(--amber);}
+    .niavoid{background:rgba(226,75,74,0.15);color:var(--red);}
+    .ncont{flex:1;}.ntitle{font-size:14px;font-weight:700;margin-bottom:3px;}
+    .nmsg{font-size:12px;color:var(--text2);line-height:1.5;}
+    .ntime{font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;margin-top:6px;}
+    .nunread{border-color:rgba(29,158,117,0.3);background:var(--bg3);}
+    /* Memory */
+    .mcard{background:var(--bg2);border-radius:var(--radius);border:0.5px solid var(--border);padding:16px 18px;margin-bottom:12px;animation:su 0.25s ease;}
+    .mmtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+    .mmname{font-size:15px;font-weight:700;}.mmdate{font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;}
+    .mmmsg{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:10px;}
+    .mmpred{font-size:11px;color:var(--text3);margin-bottom:12px;font-family:'Space Mono',monospace;}
+    .obtns{display:flex;gap:6px;margin-bottom:8px;}
+    .obtn{flex:1;padding:9px 4px;border-radius:var(--rsm);border:0.5px solid var(--border);background:var(--bg3);color:var(--text2);font-family:'Syne',sans-serif;font-size:11px;font-weight:500;cursor:pointer;text-align:center;-webkit-appearance:none;}
+    .obtn:active{opacity:0.7;}
+    .obc{background:rgba(29,158,117,0.15);color:var(--green);border-color:rgba(29,158,117,0.3);}
+    .obp{background:rgba(239,159,39,0.15);color:var(--amber);border-color:rgba(239,159,39,0.3);}
+    .obi{background:rgba(226,75,74,0.15);color:var(--red);border-color:rgba(226,75,74,0.3);}
+    .lessonb{background:var(--bg3);border-radius:var(--rsm);padding:10px 12px;font-size:12px;color:var(--text2);line-height:1.5;border-left:2px solid var(--blue);margin-top:8px;}
+    /* Settings */
+    .ssect{background:var(--bg2);border-radius:var(--radius);border:0.5px solid var(--border);margin-bottom:14px;overflow:hidden;}
+    .ssh{padding:16px 18px 0;}.sst{font-size:15px;font-weight:700;margin-bottom:4px;}
+    .ssd{font-size:12px;color:var(--text2);line-height:1.5;padding-bottom:14px;border-bottom:0.5px solid var(--border);}
+    .trow{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:0.5px solid var(--border);}
+    .trow:last-child{border-bottom:none;}.ti{flex:1;padding-right:16px;}
+    .tl{font-size:14px;font-weight:500;}.ts{font-size:11px;color:var(--text3);margin-top:2px;}
+    .tgl{width:44px;height:24px;border-radius:999px;background:var(--bg3);border:0.5px solid var(--border2);position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0;}
+    .tgl.on{background:var(--green);border-color:var(--green);}
+    .tthumb{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:white;transition:left 0.2s;}
+    .tgl.on .tthumb{left:23px;}
+    .abtxt{font-size:13px;color:var(--text2);line-height:1.7;padding:16px 18px;}
+    /* Install */
+    .instb{display:none;background:var(--bg2);border-radius:var(--radius);border:0.5px solid rgba(29,158,117,0.3);padding:14px 16px;margin-bottom:16px;gap:12px;align-items:center;}
+    .instb.show{display:flex;}.ibtext{flex:1;font-size:12px;color:var(--text2);line-height:1.4;}
+    .ibtitle{font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px;}
+    .instbtn{padding:10px 16px;border-radius:var(--rsm);border:none;background:var(--green);color:white;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;-webkit-appearance:none;}
+    .sechdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+    .sectitle{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:500;}
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div class="logo"><div class="lring"><div class="ldot"></div></div>HOMEN</div>
+    <div class="hdr-r">
+      <div class="hstatus"><div class="sdot"></div>IA ACTIVA</div>
+      <div class="bell" id="nbell" onclick="showPanel('notifs')"><i class="ti ti-bell"></i><div class="nbadge" id="nbadge"></div></div>
+    </div>
+  </div>
+
+  <div class="scroll" id="scroll">
+
+    <!-- Analizar -->
+    <div id="panel-analyze" class="panel visible">
+      <div id="instb" class="instb">
+        <div class="ibtext"><div class="ibtitle">Instalar HOMEN</div>Agregá la app a tu pantalla de inicio</div>
+        <button class="instbtn" onclick="installPWA()">Instalar</button>
+      </div>
+      <!-- HAPI card -->
+      <div class="hapicard">
+        <div class="hapihdr"><div class="hapititle">HAPI</div><span class="hapibadge">FOCO PRINCIPAL</span></div>
+        <div class="hapirow">
+          <div class="hapistat"><div class="hapilbl">Pred. 30d</div><div class="hapival" id="hpred">—</div></div>
+          <div class="hapistat"><div class="hapilbl">Confianza</div><div class="hapival" id="hconf">—</div></div>
+        </div>
+        <div class="hapimsg" id="hmsg">Presioná el botón para ver el análisis de HAPI con noticias en tiempo real.</div>
+        <div class="hapilast" id="hlast"></div>
+        <button class="btnp" style="margin-top:14px;width:100%;justify-content:center;" id="hapibtn" onclick="analyzeHAPI()">
+          <i class="ti ti-refresh"></i> Analizar HAPI ahora
+        </button>
+      </div>
+      <div class="div"></div>
+      <div class="mg">
+        <div class="lbl">Analizar otra cripto</div>
+        <div class="row">
+          <input type="text" id="cinput" placeholder="BTC, ETH, SOL..." style="flex:1"/>
+          <input type="text" id="hinput" placeholder="30d" style="width:80px;"/>
+          <button class="btnp" id="abtn" onclick="analyze()"><i class="ti ti-sparkles"></i></button>
+        </div>
+      </div>
+      <div id="rarea">
+        <div class="empty"><i class="ti ti-telescope"></i><p>La IA busca noticias y fluctuaciones<br>de forma autónoma en internet.</p></div>
+      </div>
+    </div>
+
+    <!-- Monitor -->
+    <div id="panel-watch" class="panel">
+      <div class="sechdr">
+        <span class="sectitle">Criptos monitoreadas</span>
+        <button class="btns" onclick="showAddW()" style="padding:8px 12px;font-size:12px;"><i class="ti ti-plus"></i> Agregar</button>
+      </div>
+      <div id="addwform" style="display:none;margin-bottom:16px;">
+        <div class="mg">
+          <div class="lbl">Símbolo y frecuencia</div>
+          <div class="row">
+            <input type="text" id="wcrypto" placeholder="ETH, SOL, BNB..." style="flex:1"/>
+            <select id="wint" style="width:110px;">
+              <option value="30">30 min</option>
+              <option value="60" selected>1 hora</option>
+              <option value="240">4 horas</option>
+              <option value="720">12 horas</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="gap:8px;">
+          <button class="btnp" onclick="addWatch()" style="flex:1;justify-content:center;"><i class="ti ti-plus"></i> Agregar</button>
+          <button class="btns" onclick="hideAddW()">Cancelar</button>
+        </div>
+      </div>
+      <div id="wlist">
+        <div class="empty"><i class="ti ti-eye"></i><p>Sin criptos monitoreadas.<br>HAPI se monitorea automáticamente.</p></div>
+      </div>
+    </div>
+
+    <!-- Notificaciones -->
+    <div id="panel-notifs" class="panel">
+      <div class="sechdr">
+        <span class="sectitle">Alertas de la IA</span>
+        <button class="btns" onclick="clearNotifs()" style="padding:8px 12px;font-size:12px;"><i class="ti ti-trash"></i></button>
+      </div>
+      <div id="nlist">
+        <div class="empty"><i class="ti ti-bell-off"></i><p>Sin alertas aún.<br>HOMEN te avisa cuando es buen momento para HAPI.</p></div>
+      </div>
+    </div>
+
+    <!-- Memoria -->
+    <div id="panel-memory" class="panel">
+      <div class="sechdr"><span class="sectitle">Historial y aprendizaje</span></div>
+      <div id="marea">
+        <div class="empty"><i class="ti ti-brain"></i><p>Sin predicciones aún.</p></div>
+      </div>
+    </div>
+
+    <!-- Ajustes -->
+    <div id="panel-settings" class="panel">
+      <div class="ssect">
+        <div class="ssh"><div class="sst">Motor de IA</div><div class="ssd">Cómo HOMEN analiza y monitorea.</div></div>
+        <div class="trow"><div class="ti"><div class="tl">Búsqueda web autónoma</div><div class="ts">La IA investiga noticias y fluctuaciones sola, sin que pegues URLs</div></div><div class="tgl on" id="t-web" onclick="toggle('web')"><div class="tthumb"></div></div></div>
+        <div class="trow"><div class="ti"><div class="tl">Aprendizaje automático</div><div class="ts">Mejora sus predicciones con errores pasados por cripto</div></div><div class="tgl on" id="t-learn" onclick="toggle('learn')"><div class="tthumb"></div></div></div>
+        <div class="trow"><div class="ti"><div class="tl">Análisis de fundamentos</div><div class="ts">Tecnología, tokenomics, equipo, adopción</div></div><div class="tgl on" id="t-fund" onclick="toggle('fund')"><div class="tthumb"></div></div></div>
+        <div class="trow"><div class="ti"><div class="tl">Notificaciones push</div><div class="ts">Alertas cuando la IA detecta oportunidad de compra</div></div><div class="tgl on" id="t-notif" onclick="toggle('notif')"><div class="tthumb"></div></div></div>
+      </div>
+      <div class="ssect">
+        <div class="ssh"><div class="sst">Sobre HOMEN</div></div>
+        <div class="abtxt">
+          HOMEN busca noticias, fluctuaciones de mercado y datos on-chain en internet de forma autónoma antes de cada análisis. No necesitás pegar URLs — vos decís la cripto, la IA investiga sola.<br><br>
+          <strong style="color:var(--text)">HAPI</strong> es la cripto principal. HOMEN la monitorea automáticamente cada 2 horas y te notifica cuando es buen momento para comprar.<br><br>
+          Las predicciones son orientativas y no constituyen asesoramiento financiero.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bnav">
+    <button class="ni active" id="nav-analyze" onclick="showPanel('analyze')"><i class="ti ti-chart-line"></i>Inicio</button>
+    <button class="ni" id="nav-watch" onclick="showPanel('watch')"><i class="ti ti-eye"></i>Monitor</button>
+    <button class="ni" id="nav-notifs" onclick="showPanel('notifs')"><i class="ti ti-bell"></i>Alertas</button>
+    <button class="ni" id="nav-memory" onclick="showPanel('memory')"><i class="ti ti-brain"></i>Memoria</button>
+    <button class="ni" id="nav-settings" onclick="showPanel('settings')"><i class="ti ti-settings"></i>Ajustes</button>
+  </div>
+</div>
+
+<script>
+let memory   = JSON.parse(localStorage.getItem('homen_memory')   || '[]');
+let watchlist= JSON.parse(localStorage.getItem('homen_watch')    || '[]');
+let notifs   = JSON.parse(localStorage.getItem('homen_notifs')   || '[]');
+let settings = JSON.parse(localStorage.getItem('homen_settings') || '{"web":true,"learn":true,"fund":true,"notif":true}');
+let monitorTimers = {};
+let deferredPrompt = null;
+
+Object.keys(settings).forEach(k => { const el=document.getElementById('t-'+k); if(el) el.classList.toggle('on',settings[k]); });
+
+// PWA
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt=e; document.getElementById('instb').classList.add('show'); });
+function installPWA() { if(!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=>{ deferredPrompt=null; document.getElementById('instb').classList.remove('show'); }); }
+
+// Notifications
+async function askNotif() { if(!('Notification' in window)) return false; if(Notification.permission==='granted') return true; return (await Notification.requestPermission())==='granted'; }
+
+function pushNotif(title, body, verdict) {
+  const n={id:Date.now(),title,body,verdict,time:new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}),date:new Date().toLocaleDateString('es-ES'),read:false};
+  notifs.unshift(n); if(notifs.length>60) notifs=notifs.slice(0,60);
+  localStorage.setItem('homen_notifs',JSON.stringify(notifs));
+  updateBadge();
+  if(settings.notif && Notification.permission==='granted') {
+    try{ new Notification('HOMEN — '+title,{body,icon:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%230a0a0a"/><circle cx="32" cy="32" r="12" fill="%231D9E75"/></svg>'}); }catch(e){}
+  }
+}
+
+function updateBadge() {
+  const u=notifs.filter(n=>!n.read).length;
+  document.getElementById('nbadge').classList.toggle('show',u>0);
+  document.getElementById('nbell').classList.toggle('on',u>0);
+}
+
+// Nav
+const PANELS=['analyze','watch','notifs','memory','settings'];
+function showPanel(name) {
+  PANELS.forEach(n=>{ document.getElementById('panel-'+n).classList.toggle('visible',n===name); document.getElementById('nav-'+n).classList.toggle('active',n===name); });
+  if(name==='memory') renderMemory();
+  if(name==='notifs'){ renderNotifs(); notifs.forEach(n=>n.read=true); localStorage.setItem('homen_notifs',JSON.stringify(notifs)); updateBadge(); }
+  if(name==='watch') renderWatchlist();
+  document.getElementById('scroll').scrollTop=0;
+}
+
+function toggle(key) {
+  settings[key]=!settings[key];
+  document.getElementById('t-'+key).classList.toggle('on',settings[key]);
+  localStorage.setItem('homen_settings',JSON.stringify(settings));
+  if(key==='notif'&&settings[key]) askNotif();
+}
+
+// AI call
+function buildSystem(crypto) {
+  const lc=buildLessonCtx(crypto);
+  return `Eres HOMEN, analista cripto experto con acceso a internet en tiempo real.
+
+MODO:
+- Buscas en internet de forma AUTÓNOMA: noticias actuales, fluctuaciones recientes, volumen de trading, sentimiento del mercado, datos on-chain y redes sociales para ${crypto}.
+- NO necesitas que el usuario te dé URLs. Investigas solo.
+- Analizas: tecnología, equipo, tokenomics, adopción, ciclo de mercado, correlación BTC, sentimiento social.
+${settings.learn&&lc?'\nHISTORIAL PREVIO PARA '+crypto+' (úsalo para mejorar el análisis):\n'+lc:''}
+
+Responde SOLO en JSON sin markdown ni backticks:
+{"verdict":"COMPRAR"|"OBSERVAR"|"EVITAR","message":"máx 3 oraciones directas con datos concretos","fundamentals":["razón 1 con dato","razón 2 con dato","razón 3 con dato"],"market_news":"la noticia más relevante encontrada online en 1 oración","prediction_30d":"+15%","prediction_horizon":"+25%","confidence":72,"key_risk":"frase corta","best_case":"+40%","worst_case":"-20%","buy_signal":true}`;
+}
+
+async function callAI(crypto, horizon, extra='') {
+  const sys=buildSystem(crypto);
+  const msg=`Busca en internet noticias recientes, variaciones de precio y sentimiento de mercado para ${crypto}. Horizonte: ${horizon}.${extra} Analiza todo y responde en JSON.`;
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1300,system:sys,tools:[{type:'web_search_20250305',name:'web_search'}],messages:[{role:'user',content:msg}]})
+  });
+  const data=await res.json();
+  const text=data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+  let r; try{r=JSON.parse(text.replace(/```json|```/g,'').trim());}catch{const m=text.match(/\{[\s\S]*\}/);if(m)r=JSON.parse(m[0]);else throw new Error('Sin respuesta JSON de la IA');}
+  return r;
+}
+
+function vc(v){return v==='COMPRAR'?'vbuy':v==='EVITAR'?'vavoid':'vwatch';}
+
+// Analyze (other crypto)
+async function analyze() {
+  const crypto=document.getElementById('cinput').value.trim().toUpperCase();
+  const horizon=document.getElementById('hinput').value.trim()||'30d';
+  if(!crypto){document.getElementById('rarea').innerHTML='<div class="errbox">Ingresá el símbolo de la cripto.</div>';return;}
+  const btn=document.getElementById('abtn'); btn.disabled=true;
+  document.getElementById('rarea').innerHTML=`<div class="loading"><div class="spinner"></div><div class="ltxt">Buscando noticias y fluctuaciones de ${crypto} en internet...</div></div>`;
+  try{
+    const r=await callAI(crypto,horizon);
+    renderResult(crypto,horizon,r);
+    saveMemory(crypto,horizon,r);
+    if(r.buy_signal) pushNotif('Señal de compra: '+crypto, r.message, r.verdict);
+  }catch(e){document.getElementById('rarea').innerHTML='<div class="errbox">Error: '+e.message+'</div>';}
+  btn.disabled=false;
+}
+
+// HAPI
+async function analyzeHAPI() {
+  const btn=document.getElementById('hapibtn'); btn.disabled=true;
+  btn.innerHTML='<i class="ti ti-refresh" style="animation:spin 0.8s linear infinite"></i> Analizando...';
+  document.getElementById('hmsg').textContent='Buscando noticias y fluctuaciones de HAPI en internet...';
+  try{
+    const r=await callAI('HAPI','30d');
+    document.getElementById('hpred').textContent=r.prediction_30d||'—';
+    document.getElementById('hpred').className='hapival'+((r.prediction_30d||'').startsWith('+')?'':' neg');
+    document.getElementById('hconf').textContent=(r.confidence||'—')+'%';
+    document.getElementById('hmsg').textContent=r.message||'';
+    document.getElementById('hlast').textContent='Último análisis: '+new Date().toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    saveMemory('HAPI','30d',r);
+    if(r.buy_signal) pushNotif('¡Oportunidad en HAPI!',r.message,r.verdict);
+  }catch(e){document.getElementById('hmsg').textContent='Error: '+e.message;}
+  btn.disabled=false; btn.innerHTML='<i class="ti ti-refresh"></i> Analizar HAPI ahora';
+}
+
+function renderResult(crypto,horizon,r) {
+  const init=crypto.slice(0,3); const c=vc(r.verdict);
+  const p30=(r.prediction_30d||'').startsWith('+'); const ph=(r.prediction_horizon||'').startsWith('+');
+  const funds=(r.fundamentals||[]).map(f=>`<div class="fitem"><div class="fdot"></div><span>${f}</span></div>`).join('');
+  const nb=r.market_news?`<div class="newsb"><strong style="color:var(--text)">Noticias:</strong> ${r.market_news}</div>`:'';
+  document.getElementById('rarea').innerHTML=`
+    <div class="rcard">
+      <div class="rtop">
+        <div class="cinfo"><div class="cavatar">${init}</div><div><div class="cname">${crypto}</div><div class="cmeta">${horizon} · ${r.confidence||'?'}% confianza</div></div></div>
+        <span class="verd ${c}">${r.verdict}</span>
+      </div>
+      <p class="aimsg">${r.message}</p>
+      <div class="pgrid">
+        <div class="pbox"><div class="plbl">30 días</div><div class="pval ${p30?'':'neg'}">${r.prediction_30d||'N/A'}</div></div>
+        <div class="pbox"><div class="plbl">${horizon}</div><div class="pval ${ph?'':'neg'}">${r.prediction_horizon||'N/A'}</div></div>
+        <div class="pbox"><div class="plbl">Rango</div><div class="pval sm">${r.best_case||'?'} / <span style="color:var(--red)">${r.worst_case||'?'}</span></div></div>
+      </div>
+      <div class="ftitle">Fundamentos</div>${funds}${nb}
+      <div class="riskb"><strong style="color:var(--text)">Riesgo:</strong> ${r.key_risk||'No especificado'}</div>
+    </div>`;
+}
+
+// Watchlist
+function showAddW(){document.getElementById('addwform').style.display='block';}
+function hideAddW(){document.getElementById('addwform').style.display='none';}
+
+function addWatch() {
+  const crypto=document.getElementById('wcrypto').value.trim().toUpperCase();
+  const interval=parseInt(document.getElementById('wint').value);
+  if(!crypto) return;
+  if(watchlist.find(w=>w.crypto===crypto)){alert(crypto+' ya está monitoreado.');return;}
+  watchlist.push({crypto,interval,active:true,lastCheck:null,lastResult:null});
+  localStorage.setItem('homen_watch',JSON.stringify(watchlist));
+  document.getElementById('wcrypto').value=''; hideAddW(); renderWatchlist();
+  startMonitor(crypto); askNotif();
+}
+
+function removeWatch(crypto) { stopMonitor(crypto); watchlist=watchlist.filter(w=>w.crypto!==crypto); localStorage.setItem('homen_watch',JSON.stringify(watchlist)); renderWatchlist(); }
+function toggleWatch(crypto) { const w=watchlist.find(w=>w.crypto===crypto); if(!w) return; w.active=!w.active; localStorage.setItem('homen_watch',JSON.stringify(watchlist)); w.active?startMonitor(crypto):stopMonitor(crypto); renderWatchlist(); }
+
+function renderWatchlist() {
+  const el=document.getElementById('wlist');
+  if(!watchlist.length){el.innerHTML='<div class="empty"><i class="ti ti-eye"></i><p>Sin criptos monitoreadas.<br>HAPI se monitorea automáticamente.</p></div>';return;}
+  el.innerHTML=watchlist.map(w=>{
+    const badge=w.active?`<span class="mbadge mbon"><i class="ti ti-activity"></i> Activo</span>`:`<span class="mbadge mboff"><i class="ti ti-pause"></i> Pausado</span>`;
+    const v=w.lastResult?`<span class="verd ${vc(w.lastResult.verdict)}" style="font-size:10px;padding:3px 9px;">${w.lastResult.verdict}</span>`:'';
+    return `<div class="wcard">
+      <div class="wtop"><div class="wname">${w.crypto} ${badge} ${v}</div><span class="wint">c/${w.interval}min</span></div>
+      <div class="wstatus">${w.lastResult?w.lastResult.message:'La IA analizará pronto.'}</div>
+      <div class="wfooter">
+        <span class="wlast">${w.lastCheck?'Último: '+w.lastCheck:'Sin análisis aún'}</span>
+        <div class="wactions">
+          <div class="ibtn" onclick="runCheck('${w.crypto}')" title="Analizar ahora"><i class="ti ti-refresh"></i></div>
+          <div class="ibtn" onclick="toggleWatch('${w.crypto}')" title="${w.active?'Pausar':'Activar'}"><i class="ti ti-${w.active?'pause':'play'}"></i></div>
+          <div class="ibtn" onclick="removeWatch('${w.crypto}')" style="color:var(--red)"><i class="ti ti-trash"></i></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function runCheck(crypto) {
+  const w=watchlist.find(x=>x.crypto===crypto); if(!w) return;
+  try{
+    const r=await callAI(crypto,'30d',' Este es un chequeo automático de monitoreo.');
+    w.lastResult=r; w.lastCheck=new Date().toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    localStorage.setItem('homen_watch',JSON.stringify(watchlist));
+    if(r.buy_signal) pushNotif('Señal de compra: '+crypto,r.message,r.verdict);
+    renderWatchlist(); saveMemory(crypto,'30d',r);
+  }catch(e){}
+}
+
+function startMonitor(crypto) {
+  const w=watchlist.find(x=>x.crypto===crypto); if(!w) return;
+  stopMonitor(crypto);
+  monitorTimers[crypto]=setInterval(()=>{if(w.active) runCheck(crypto);},w.interval*60*1000);
+  setTimeout(()=>{if(w.active) runCheck(crypto);},30000);
+}
+function stopMonitor(crypto) { if(monitorTimers[crypto]){clearInterval(monitorTimers[crypto]);delete monitorTimers[crypto];} }
+
+// HAPI auto-monitor
+function startHAPIMonitor() {
+  setInterval(async()=>{
+    try{const r=await callAI('HAPI','30d'); if(r.buy_signal) pushNotif('¡Oportunidad en HAPI!',r.message,r.verdict); saveMemory('HAPI','30d',r);}catch(e){}
+  },2*60*60*1000);
+  setTimeout(async()=>{
+    try{
+      const r=await callAI('HAPI','30d');
+      document.getElementById('hpred').textContent=r.prediction_30d||'—';
+      document.getElementById('hpred').className='hapival'+((r.prediction_30d||'').startsWith('+')?'':' neg');
+      document.getElementById('hconf').textContent=(r.confidence||'—')+'%';
+      document.getElementById('hmsg').textContent=r.message||'';
+      document.getElementById('hlast').textContent='Último: '+new Date().toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+      saveMemory('HAPI','30d',r);
+      if(r.buy_signal) pushNotif('¡Oportunidad en HAPI!',r.message,r.verdict);
+    }catch(e){}
+  },5000);
+}
+
+// Notifications
+function renderNotifs() {
+  const el=document.getElementById('nlist');
+  if(!notifs.length){el.innerHTML='<div class="empty"><i class="ti ti-bell-off"></i><p>Sin alertas aún.<br>HOMEN te avisa cuando es buen momento para comprar.</p></div>';return;}
+  el.innerHTML=notifs.map(n=>{
+    const ic=n.verdict==='COMPRAR'?'nibuy':n.verdict==='EVITAR'?'niavoid':'niwatch';
+    const icon=n.verdict==='COMPRAR'?'ti-trending-up':n.verdict==='EVITAR'?'ti-trending-down':'ti-eye';
+    return `<div class="ncard ${n.read?'':'nunread'}">
+      <div class="ntop"><div class="nicon ${ic}"><i class="ti ${icon}"></i></div><div class="ncont"><div class="ntitle">${n.title}</div><div class="nmsg">${n.body}</div></div></div>
+      <div class="ntime">${n.date} · ${n.time}</div>
+    </div>`;
+  }).join('');
+}
+
+function clearNotifs(){notifs=[];localStorage.setItem('homen_notifs',JSON.stringify(notifs));updateBadge();renderNotifs();}
+
+// Memory
+function buildLessonCtx(crypto) {
+  const past=memory.filter(m=>m.crypto===crypto&&m.outcome); if(!past.length) return '';
+  return past.slice(0,5).map(p=>`- ${p.date}: ${p.verdict} → ${p.outcome}${p.lesson?'. '+p.lesson:''}`).join('\n');
+}
+
+function saveMemory(crypto,horizon,result) {
+  memory.unshift({id:Date.now(),crypto,horizon,date:new Date().toLocaleDateString('es-ES'),verdict:result.verdict,message:result.message,prediction_horizon:result.prediction_horizon,confidence:result.confidence,outcome:null,lesson:null});
+  if(memory.length>100) memory=memory.slice(0,100);
+  localStorage.setItem('homen_memory',JSON.stringify(memory));
+}
+
+function renderMemory() {
+  const area=document.getElementById('marea');
+  if(!memory.length){area.innerHTML='<div class="empty"><i class="ti ti-brain"></i><p>Sin predicciones aún.</p></div>';return;}
+  area.innerHTML=memory.map(m=>{
+    const c=vc(m.verdict);
+    const oe=m.outcome?`<span class="verd ${m.outcome==='correcto'?'vbuy':m.outcome==='parcial'?'vwatch':'vavoid'}" style="font-size:10px;padding:4px 10px;">${m.outcome}</span>`:'';
+    const btns=!m.outcome?`<div style="font-size:11px;color:var(--text3);margin-bottom:7px;">¿Cómo resultó?</div>
+      <div class="obtns">
+        <button class="obtn" onclick="setOutcome(${m.id},'correcto')"><i class="ti ti-check"></i> Correcto</button>
+        <button class="obtn" onclick="setOutcome(${m.id},'parcial')"><i class="ti ti-adjustments"></i> Parcial</button>
+        <button class="obtn" onclick="setOutcome(${m.id},'incorrecto')"><i class="ti ti-x"></i> Incorrecto</button>
+      </div>`:'';
+    const lesson=m.lesson?`<div class="lessonb"><strong style="color:var(--text)">Aprendizaje:</strong> ${m.lesson}</div>`:'';
+    return `<div class="mcard">
+      <div class="mmtop"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="mmname">${m.crypto}</span><span class="verd ${c}" style="font-size:10px;padding:4px 10px;">${m.verdict}</span>${oe}</div><span class="mmdate">${m.date}</span></div>
+      <p class="mmmsg">${m.message}</p>
+      <div class="mmpred">→ ${m.prediction_horizon||'N/A'} en ${m.horizon} · ${m.confidence||'?'}% confianza</div>
+      ${btns}${lesson}
+    </div>`;
+  }).join('');
+}
+
+async function setOutcome(id,outcome) {
+  const entry=memory.find(m=>m.id===id); if(!entry) return;
+  entry.outcome=outcome; localStorage.setItem('homen_memory',JSON.stringify(memory)); renderMemory();
+  if(outcome!=='correcto') {
+    try{
+      const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:200,system:'Eres HOMEN. Cuando una predicción falla, generás UNA frase de aprendizaje (máx 35 palabras) sobre qué factor no se consideró. Solo la frase, sin nada más.',messages:[{role:'user',content:`Predicción para ${entry.crypto}: ${entry.verdict} → ${entry.prediction_horizon}. Resultado real: ${outcome}. ¿Qué aprendemos?`}]})});
+      const data=await res.json();
+      entry.lesson=data.content.find(b=>b.type==='text')?.text?.trim()||'';
+      localStorage.setItem('homen_memory',JSON.stringify(memory)); renderMemory();
+    }catch(e){}
+  }
+}
+
+// Init
+updateBadge();
+watchlist.forEach(w=>{if(w.active) startMonitor(w.crypto);});
+startHAPIMonitor();
+if(settings.notif) askNotif();
+document.getElementById('cinput').addEventListener('keydown',e=>{if(e.key==='Enter') analyze();});
+</script>
+</body>
+</html>
